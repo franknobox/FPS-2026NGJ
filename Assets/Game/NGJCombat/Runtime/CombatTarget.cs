@@ -65,7 +65,8 @@ namespace NGJ.Combat
         public virtual bool ReceiveHit(HitInfo hit, bool weakPoint = false)
         {
             if (!CombatUtility.CanHit(hit.source, this) || (hit.groundOnly && airborne)) return false;
-            ArmorGrade effectiveArmor = weakPoint && WeakPointExposed ? weakPointArmor : armor;
+            hit.struckExposedWeakPoint = weakPoint && WeakPointExposed;
+            ArmorGrade effectiveArmor = hit.struckExposedWeakPoint ? weakPointArmor : armor;
             bool penetrated = hit.penetration >= effectiveArmor;
             float amount = Mathf.Max(0, hit.noise) * (penetrated ? 1 : underPenetrationMultiplier);
             if (IsVulnerable) amount *= vulnerability;

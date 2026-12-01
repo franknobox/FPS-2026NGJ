@@ -104,7 +104,7 @@ namespace ArtTools
                     {
                         transform.gameObject.layer = ground >= 0 ? ground : 0;
                         GameObjectUtility.SetStaticEditorFlags(transform.gameObject,
-                            StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic |
+                            StaticEditorFlags.OccluderStatic |
                             StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ContributeGI |
                             StaticEditorFlags.ReflectionProbeStatic);
                     }

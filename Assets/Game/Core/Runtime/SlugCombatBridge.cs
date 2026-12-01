@@ -42,7 +42,7 @@ namespace SlugWhitebox
             weapons.Fired+=PresentWeaponShot;
             stats.HitReceived += hit => {damageUntil=Time.time+.3f;};
             stats.Died += () => {EndRun("噪值过载 / 按 R 重新开始");view.transform.localPosition=Vector3.up*.5f;};
-            runner.CastStarted += definition => {Pulse(player.position+Vector3.up*.2f,8,Color.cyan,.5f);Play(skillSounds[Mathf.Clamp(skill,0,2)],.5f);Message("释放："+definition.displayName,2);};
+            runner.CastStarted += definition => {Pulse(player.position+Vector3.up*.2f,8,Color.cyan,.5f);Play(skillSounds[Mathf.Clamp(skill,0,2)],.5f);};
         }
         void ClearEffects()
         {
@@ -54,7 +54,10 @@ namespace SlugWhitebox
         {
             if(!Running)return false;
             if(weapons.equipped && !weapons.equipped.skill){Message("这把武器没有武器技能",1.5f);return false;}
-            bool ok=weapons.TryWeaponSkill();if(!ok)Message("噪值不足、技能冷却或共鸣尚未结束",2);return ok;
+            bool cast = weapons.TryWeaponSkill();
+            if (cast) UsedWeaponSkill = true;
+            else Message("武器技能未就绪", 1.2f);
+            return cast;
         }
     }
 }

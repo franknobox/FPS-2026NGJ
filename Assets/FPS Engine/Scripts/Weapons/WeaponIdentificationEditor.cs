@@ -30,7 +30,7 @@ namespace cowsins
         {
             serializedObject.Update();
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/weaponIdentification_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/weaponIdentification_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             if (hasCameraChild)
@@ -98,11 +98,11 @@ namespace cowsins
                         EditorGUILayout.Space(5f);
 
                         GUILayout.BeginHorizontal();
-                        CowsinsEditorWindowUtilities.DrawLinkCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/documentationIcon"), "Documentation", "https://cowsinss-organization.gitbook.io/fps-engine-documentation/how-to-use/working-with-attachments", .77f, .4f);
+                        CowsinsEditorWindowUtilities.DrawLinkCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/documentationIcon.png"), "Documentation", "https://cowsinss-organization.gitbook.io/fps-engine-documentation/how-to-use/working-with-attachments", .77f, .4f);
                         GUILayout.FlexibleSpace();
-                        CowsinsEditorWindowUtilities.DrawLinkCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/tutorialsIcon"), "Tutorial", "https://www.cowsins.com/videos/1094068445", .77f, .4f);
+                        CowsinsEditorWindowUtilities.DrawLinkCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/tutorialsIcon.png"), "Tutorial", "https://www.cowsins.com/videos/1094068445", .77f, .4f);
                         GUILayout.FlexibleSpace();
-                        CowsinsEditorWindowUtilities.DrawLinkCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/supportIcon"), "Support", "https://discord.gg/759gSeTT9m", .77f, .4f);
+                        CowsinsEditorWindowUtilities.DrawLinkCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/supportIcon.png"), "Support", "https://discord.gg/759gSeTT9m", .77f, .4f);
                         GUILayout.Space(10);
                         GUILayout.EndHorizontal();
    

@@ -40,10 +40,10 @@ namespace cowsins
 
         private void OnEnable()
         {
-            headerImage = Resources.Load<Texture2D>("CustomEditor/Unity6Logo");
-            urpImage = Resources.Load<Texture2D>("CustomEditor/URP");
-            builtInImage = Resources.Load<Texture2D>("CustomEditor/BuiltIn");
-            hdrpImage = Resources.Load<Texture2D>("CustomEditor/HDRP");
+            headerImage = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/Unity6Logo.png");
+            urpImage = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/URP.png");
+            builtInImage = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/BuiltIn.png");
+            hdrpImage = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/hdrp.png");
 
             isUsingUnity6 = CowsinsUtilities.IsUsingUnity6();
         }

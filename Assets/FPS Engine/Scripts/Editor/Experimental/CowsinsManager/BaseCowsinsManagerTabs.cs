@@ -42,7 +42,7 @@ namespace cowsins
 
             EditorGUILayout.HelpBox($"\nCowsins is facing issues with the YouTube channel, so some tutorials are temporarily available on cowsins.com.\n", MessageType.Warning);
 
-            GUILayout.Label(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/reviewCowsinsManager"), GUILayout.Width(240), GUILayout.Height(330));
+            GUILayout.Label(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/reviewCowsinsManager.png"), GUILayout.Width(240), GUILayout.Height(330));
             Rect rect = GUILayoutUtility.GetLastRect();
             if (rect.Contains(Event.current.mousePosition))
             {
@@ -61,7 +61,7 @@ namespace cowsins
 
             GUILayout.Label("Welcome to FPS Engine by Cowsins!", CowsinsEditorWindowUtilities.BigHeadingStyle(), GUILayout.Height(30));
 
-            GUILayout.Label(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/CowsinsManagerHeader"), GUILayout.Width(EditorGUIUtility.currentViewWidth * 0.705f), GUILayout.Height(110));
+            GUILayout.Label(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/CowsinsManagerHeader.png"), GUILayout.Width(EditorGUIUtility.currentViewWidth * 0.705f), GUILayout.Height(110));
 
             GUILayout.Space(5);
 
@@ -69,10 +69,10 @@ namespace cowsins
 
             GUILayout.BeginHorizontal(GUI.skin.GetStyle("HelpBox"));
 
-            CowsinsEditorWindowUtilities.DrawTutorialCard(Resources.Load<Texture2D>("CustomEditor/weapon-tutorial"), "https://www.cowsins.com/videos/1085953150", .7f);
-            CowsinsEditorWindowUtilities.DrawTutorialCard(Resources.Load<Texture2D>("CustomEditor/BuiltIn"), "https://www.cowsins.com/videos/1085954532", .7f);
-            CowsinsEditorWindowUtilities.DrawTutorialCard(Resources.Load<Texture2D>("CustomEditor/URP"), "https://www.cowsins.com/videos/1085954240", .7f);
-            CowsinsEditorWindowUtilities.DrawTutorialCard(Resources.Load<Texture2D>("CustomEditor/hdrp"), "https://www.cowsins.com/videos/1085953901", .7f);
+            CowsinsEditorWindowUtilities.DrawTutorialCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/weapon-tutorial.png"), "https://www.cowsins.com/videos/1085953150", .7f);
+            CowsinsEditorWindowUtilities.DrawTutorialCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/BuiltIn.png"), "https://www.cowsins.com/videos/1085954532", .7f);
+            CowsinsEditorWindowUtilities.DrawTutorialCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/URP.png"), "https://www.cowsins.com/videos/1085954240", .7f);
+            CowsinsEditorWindowUtilities.DrawTutorialCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/hdrp.png"), "https://www.cowsins.com/videos/1085953901", .7f);
 
             GUILayout.EndHorizontal();
             GUILayout.EndScrollView();
@@ -82,11 +82,11 @@ namespace cowsins
 
             GUI.backgroundColor = new Color(.5f, .5f, .5f, 1);
 
-            CowsinsEditorWindowUtilities.DrawLinkCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/documentationIcon"), "Documentation", "https://cowsinss-organization.gitbook.io/fps-engine-documentation", .77f, .4f);
+            CowsinsEditorWindowUtilities.DrawLinkCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/documentationIcon.png"), "Documentation", "https://cowsinss-organization.gitbook.io/fps-engine-documentation", .77f, .4f);
             GUILayout.FlexibleSpace();
-            CowsinsEditorWindowUtilities.DrawLinkCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/tutorialsIcon"), "Tutorials", "https://www.cowsins.com/", .77f, .4f);
+            CowsinsEditorWindowUtilities.DrawLinkCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/tutorialsIcon.png"), "Tutorials", "https://www.cowsins.com/", .77f, .4f);
             GUILayout.FlexibleSpace();
-            CowsinsEditorWindowUtilities.DrawLinkCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/supportIcon"), "Support", "https://discord.gg/759gSeTT9m", .77f, .4f);
+            CowsinsEditorWindowUtilities.DrawLinkCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/supportIcon.png"), "Support", "https://discord.gg/759gSeTT9m", .77f, .4f);
             GUILayout.Space(10);
 
             GUILayout.EndHorizontal();
@@ -128,16 +128,16 @@ namespace cowsins
             GUILayout.BeginVertical();
             GUILayout.Label("More by Cowsins", CowsinsEditorWindowUtilities.BigHeadingStyle(), GUILayout.Height(30));
 
-            PackageCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/InventorySaveLoadAddOnThumbnail"), "Inventory Pro + Save & Load", 
+            PackageCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/InventorySaveLoadAddOnThumbnail.png"), "Inventory Pro + Save & Load",
                 "The definitive solution to add Advanced systems like Inventories, Chests, Shops, Crafting, Save & Load & much more in FPS Engine!",
                 "https://assetstore.unity.com/packages/templates/systems/inventory-pro-add-on-for-fps-engine-318131", "FPS Engine Official Add-On","", Color.green, Color.grey);
-            PackageCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/SaveLoadAddOnThumbnail"), "Save & Load",
+            PackageCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/SaveLoadAddOnThumbnail.png"), "Save & Load",
                 "A powerful all-in-one Save & Load solution built specifically for FPS Engine! Effortlessly scalable and customizable, it easily allows you to save and load your game data!",
                 "https://assetstore.unity.com/packages/templates/systems/save-load-add-on-for-fps-engine-316848", "FPS Engine Official Add-On", "", Color.green, Color.grey);
-            PackageCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/PlatformerEngineThumbnail"), "Platformer Engine",
+            PackageCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/PlatformerEngineThumbnail.png"), "Platformer Engine",
                 "An advanced and powerful solution for 2D and 2.5D Platformer games, adaptable,easily scalable and suitable for any kind of Platformer game, supporting a wide variety of settings and features.",
                 "https://assetstore.unity.com/packages/templates/systems/platformer-engine-2d-2-5d-266973", "Cowsins Official Package", string.Empty, Color.yellow, Color.grey);
-            PackageCard(Resources.Load<Texture2D>("CustomEditor/CowsinsManager/BulletHellEngineThumbnail"), "Bullet Hell Engine",
+            PackageCard(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/CowsinsManager/BulletHellEngineThumbnail.png"), "Bullet Hell Engine",
                 "A powerful solution for Bullet Hell games. Highly customizable and easy to work with, supporting a wide variety of settings and features.",
                 "https://assetstore.unity.com/packages/tools/game-toolkits/bullet-hell-engine-249720", "Cowsins Official Package", string.Empty, Color.yellow, Color.grey);
 

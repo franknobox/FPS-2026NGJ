@@ -30,12 +30,12 @@ namespace cowsins
             showDraggableButton = EditorPrefs.GetBool(ShowDraggableButtonKey, true);
             SceneView.duringSceneGui += OnSceneGUI;
 
-            logoIcon = Resources.Load<Texture2D>("CustomEditor/LogoIcon");
+            logoIcon = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/LogoIcon.png");
 
-            option1Image = Resources.Load<Texture2D>("CustomEditor/FolderWeapon");
-            option2Image = Resources.Load<Texture2D>("CustomEditor/FolderSO");
-            option3Image = Resources.Load<Texture2D>("CustomEditor/AddWeapon");
-            option4Image = Resources.Load<Texture2D>("CustomEditor/Tutorials");
+            option1Image = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/FolderWeapon.png");
+            option2Image = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/FolderSO.png");
+            option3Image = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/AddWeapon.png");
+            option4Image = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/Tutorials.png");
         }
 
         private static void OnSceneGUI(SceneView sceneView)

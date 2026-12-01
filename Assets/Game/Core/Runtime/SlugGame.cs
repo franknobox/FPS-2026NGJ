@@ -33,7 +33,8 @@ namespace SlugWhitebox
         public readonly List<SlugEnemy> enemies = new List<SlugEnemy>();
         public string notice = "", resultTitle = "";
         public float noticeUntil, hitUntil, damageUntil;
-        public bool criticalHit;
+        public int HitMarker { get; private set; }
+        public bool UsedWeaponSkill { get; private set; }
         public string WeaponDisplayName => weapons && weapons.equipped ? weapons.equipped.displayName : "未装备";
         public readonly string[] SkillNames = { "嘶鸣", "撼地", "共鸣" };
         public readonly string[] SkillDescriptions = { "低穿透声波 · 击晕飞虫", "高穿透震波 · 仅地面", "吸收攻击 · 声波反击" };
@@ -86,6 +87,10 @@ namespace SlugWhitebox
             drops.Clear();
             progression?.BeginRun();ignoreHeldFire=true;
             ResetNewCombat();
+            HitMarker = 0;
+            noticeUntil = hitUntil = damageUntil = 0;
+            UsedWeaponSkill = false;
+            hud.ResetTutorial();
             kills=runBiomass=0; sector=-1; runTime=0; settled=false;
             weapon=skill=0; yaw=pitch=0;
             cameraShake=0; view.fieldOfView=80;
@@ -161,7 +166,7 @@ namespace SlugWhitebox
         {
             if(!Running) return false;
             bool ok=runner.TryCast(glandSkills[skill]);
-            if(!ok) Message("声腺不足、技能冷却或共鸣尚未结束",2);
+            if(!ok) Message("声腺技能未就绪",2);
             return ok;
         }
 
@@ -207,9 +212,12 @@ namespace SlugWhitebox
         void UpdateFlow(){levelFlow?.Tick(this);}
 
         public bool ClearLine(Vector3 from, Vector3 to) => !Physics.Linecast(from,to,CombatLayers.WorldMask,QueryTriggerInteraction.Ignore);
-        public void HitFeedback(bool critical)
+        public void HitFeedback(bool weakPoint, bool killed)
         {
-            hitUntil=Time.time+.13f; criticalHit=critical;
+            int marker = killed ? 3 : weakPoint ? 2 : 1;
+            // Same-frame pellets cannot overwrite a stronger hit.
+            HitMarker = Time.time < hitUntil ? Mathf.Max(HitMarker, marker) : marker;
+            hitUntil = Time.time + (HitMarker == 3 ? .22f : .14f);
             if(Time.time>footstepAt) {Play(hitSound,.16f);footstepAt=Time.time+.08f;}
         }
         public void EnemyKilled(SlugEnemy enemy)

@@ -93,7 +93,7 @@ namespace NGJ.Progression
             yield return new WaitForSeconds(Settings.intermissionDelay);
             if(!game||!game.stats.IsAlive){IntermissionPending=false;yield break;}
             game.CollectUnclaimedDrops();
-            if(hasNext)game.EnterEvolution();else{IntermissionPending=false;game.Message("区域全部肃清 · 前往 EXIT",3);}
+            if(hasNext)game.EnterEvolution();else{IntermissionPending=false;game.Message("前往撤离点",3);}
         }
         public void Continue(){IntermissionPending=false;game.Resume();}
         public void CancelPending(){StopAllCoroutines();IntermissionPending=false;}
@@ -105,6 +105,49 @@ namespace NGJ.Progression
             string damage=w.pelletCount>1?$"{w.targetNoise:0.#} × {w.pelletCount}":w.targetNoise.ToString("0.#");
             return $"伤害 {damage}     命中自身噪值 +{w.selfNoise:0.#}\n射击间隔 {w.fireInterval:0.###}秒"+(w.skill?$"     技能消耗 {w.skill.cost:0.#} · 冷却 {w.skill.cooldown:0.#}秒":"");
         }
+        public string Preview(WeaponFamily family, EvolutionOption option)
+        {
+            var changes = new List<string>();
+            void Show(string label, float current, float next)
+            {
+                if (!Mathf.Approximately(current, next))
+                    changes.Add($"{label}  {current:0.##} → {next:0.##}");
+            }
+
+            if (family == WeaponFamily.Player)
+            {
+                var stats = game.stats;
+                float speed = game.tuning.moveSpeed * game.moveSpeedMultiplier;
+                float recovery = 1f / Mathf.Max(.001f, stats.glandRegenPerSecond);
+                Show("噪值上限", stats.maxNoise, stats.maxNoise * option.noiseCapacity);
+                Show("移速（米/秒）", speed, speed * option.moveSpeed);
+                Show("降噪/秒", stats.noiseDecayPerSecond, stats.noiseDecayPerSecond + option.decayBonus);
+                Show("基础噪值", stats.baseNoise, stats.baseNoise + option.baseNoise);
+                Show("受击减噪", stats.incomingNoiseReduction, stats.incomingNoiseReduction + option.incomingReduction);
+                Show("声腺上限", stats.maxGlands, stats.maxGlands + option.extraGland);
+                Show("声腺恢复（秒）", recovery, recovery * option.glandInterval);
+            }
+            else
+            {
+                var weapon = Weapon(family);
+                if (weapon)
+                {
+                    Show(weapon.pelletCount > 1 ? "单颗伤害" : "伤害", weapon.targetNoise, weapon.targetNoise * option.damage);
+                    Show("命中蓄噪", weapon.selfNoise, weapon.selfNoise * option.selfNoise);
+                    Show("射击间隔（秒）", weapon.fireInterval, weapon.fireInterval / option.fireRate);
+                    if (weapon.skill)
+                    {
+                        Show("技能消耗", weapon.skill.cost, weapon.skill.cost * option.skillCost);
+                        Show("技能冷却（秒）", weapon.skill.cooldown, weapon.skill.cooldown * option.cooldown);
+                        Show("技能范围倍率", weapon.skill.rangeMultiplier, weapon.skill.rangeMultiplier * option.skillRange);
+                    }
+                }
+            }
+            if (changes.Count == 0) return option.description;
+            if (option.effect != EvolutionEffect.None) changes.Add(option.description);
+            return string.Join("\n", changes);
+        }
+
         void OnDestroy()
         {
             if(State!=null)State.Changed-=UpdateBuild;

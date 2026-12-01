@@ -220,7 +220,7 @@ namespace cowsins
             serializedObject.Update();
             EnemyHealth myScript = (EnemyHealth)target;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/enemyHealth_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/enemyHealth_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
             EditorGUI.indentLevel++;
             EditorGUILayout.BeginVertical(GUI.skin.GetStyle("HelpBox"));

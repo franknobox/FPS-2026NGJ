@@ -9,6 +9,7 @@ from pathlib import Path
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
+BLENDER_ARCHIVE = ROOT.parent / 'ArtSourceArchive' / ROOT.name / 'Blender'
 ART = ROOT / 'Assets/ART'
 PROFILES = [
     dict(name='YellowEyeBug', label='黄色眼虫', download=r'E:\Download\20261115010938_dd11be5b.glb',
@@ -125,7 +126,7 @@ def main():
         obj.data.transform(Matrix.Scale(HEIGHT/(high.z-low.z),4)@Matrix.Translation(shift))
         obj.name=profile['name']+'_Body';obj.data.name=profile['name']+'_Mesh'
         cleanup=helpers.clean_mesh(obj.data)
-        model_dir=ART/'Models/Enemies'/profile['name'];working=model_dir/'Source~'
+        model_dir=ART/'Models/Enemies'/profile['name'];working=(BLENDER_ARCHIVE / model_dir.relative_to(ROOT / 'Assets/ART/Models'))
         textures=ART/'Textures/Enemies'/profile['name']
         working.mkdir(parents=True,exist_ok=True);textures.mkdir(parents=True,exist_ok=True)
         images=helpers.export_textures(profile,textures)

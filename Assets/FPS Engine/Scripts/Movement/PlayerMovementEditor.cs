@@ -22,7 +22,7 @@ namespace cowsins
             serializedObject.Update();
             PlayerMovement myScript = target as PlayerMovement;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/playerMovement_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/playerMovement_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             SerializedProperty playerSettings = serializedObject.FindProperty("playerSettings");

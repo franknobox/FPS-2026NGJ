@@ -320,7 +320,7 @@ namespace cowsins
             serializedObject.Update();
             Weapon_SO myScript = target as Weapon_SO;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/weaponObject_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/weaponObject_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             EditorGUILayout.BeginVertical();
@@ -610,8 +610,8 @@ namespace cowsins
                 GUI.backgroundColor = Color.clear;
 
                 btnTexture = ActiveEditorTracker.sharedTracker.isLocked
-                    ? Resources.Load<Texture2D>("CustomEditor/lockedIcon") as Texture2D
-                    : Resources.Load<Texture2D>("CustomEditor/unlockedIcon") as Texture2D;
+                    ? UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/lockedIcon.png") as Texture2D
+                    : UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/unlockedIcon.png") as Texture2D;
 
                 button = new GUIContent(btnTexture);
 

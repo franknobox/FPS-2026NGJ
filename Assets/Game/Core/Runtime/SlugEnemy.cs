@@ -78,7 +78,7 @@ namespace SlugWhitebox
             game.Visual(PrimitiveType.Sphere,body,new Vector3(0,1.2f,.56f),Vector3.one*.4f,weakSkin);
             }
             if(!GetComponent<EnemyPresentation>())combat.ShotFired += (a,b) => game.Trail(a,b,kind==2?Color.magenta:Color.yellow,kind==2?.2f:.09f);
-            combat.HitReceived += hit => game.HitFeedback(combat.WeakPointExposed);
+            combat.HitReceived += hit => game.HitFeedback(hit.struckExposedWeakPoint, !combat.IsAlive);
             combat.Died += () => {
                 dead=true;if(agent)agent.enabled=false;
                 foreach(var col in GetComponentsInChildren<Collider>())col.enabled=false;

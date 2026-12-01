@@ -13,6 +13,7 @@ from mathutils import Vector, Matrix
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+BLENDER_ARCHIVE = ROOT.parent / 'ArtSourceArchive' / ROOT.name / 'Blender'
 ART = ROOT / 'Assets/ART'
 SOURCE_ARCHIVE = ROOT.parent / 'ArtSourceArchive' / ROOT.name / 'GLB'
 REPORT = ROOT / '.utmp/enemy-preparation'
@@ -292,7 +293,7 @@ def main():
         obj.data.name=profile['name']+'_Mesh'
         cleanup=clean_mesh(obj.data)
         model_dir=ART/'Models/Enemies'/profile['name']
-        blend_dir=model_dir/'Source~'
+        blend_dir=(BLENDER_ARCHIVE / model_dir.relative_to(ROOT / 'Assets/ART/Models'))
         texture_dir=ART/'Textures/Enemies'/profile['name']
         blend_dir.mkdir(parents=True,exist_ok=True)
         texture_dir.mkdir(parents=True,exist_ok=True)

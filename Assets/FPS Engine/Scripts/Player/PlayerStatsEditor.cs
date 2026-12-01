@@ -18,7 +18,7 @@ namespace cowsins
             serializedObject.Update();
             PlayerStats myScript = target as PlayerStats;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/playerState_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/playerState_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             EditorGUILayout.BeginVertical();

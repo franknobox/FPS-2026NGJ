@@ -243,7 +243,7 @@ namespace cowsins
             serializedObject.Update();
             WeaponPickeable myScript = target as WeaponPickeable;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/WeaponPickeable_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/WeaponPickeable_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             EditorGUILayout.BeginVertical();

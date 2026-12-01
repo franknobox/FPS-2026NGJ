@@ -53,7 +53,7 @@ namespace cowsins
             serializedObject.Update();
             Weapon_SO myScript = target as Weapon_SO;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/proceduralShot_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/proceduralShot_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             EditorGUILayout.BeginVertical();

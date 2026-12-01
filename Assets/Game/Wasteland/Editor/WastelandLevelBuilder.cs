@@ -43,6 +43,57 @@ namespace Wasteland.Editor
             BuildSeed(current ? current.seed + 1 : 20261116);
         }
 
+        [MenuItem("循声虫族/正式关卡/指定布局种子")]
+        static void OpenSeedWindow()
+        {
+            var window = EditorWindow.GetWindow<SeedWindow>(true, "荒野前哨布局种子");
+            var current = Object.FindFirstObjectByType<WastelandRunDirector>();
+            if (current) window.layoutSeed = current.seed;
+        }
+
+        sealed class SeedWindow : EditorWindow
+        {
+            internal int layoutSeed = 20261115;
+            void OnGUI()
+            {
+                layoutSeed = EditorGUILayout.IntField("布局种子", layoutSeed);
+                EditorGUILayout.HelpBox("重建内部路障和导航。选中关卡控制对象可查看出生点与主通路。", MessageType.Info);
+                using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                    if (GUILayout.Button("生成并验证")) BuildSeed(layoutSeed);
+            }
+        }
+
+        [DrawGizmo(GizmoType.Selected)]
+        static void DrawLayout(WastelandRunDirector director, GizmoType gizmoType)
+        {
+            if (director.areas == null) return;
+            foreach (var area in director.areas)
+            {
+                if (area == null || !area.entrance || !area.exit) continue;
+                Gizmos.color = new Color(1f, .75f, .2f, .85f);
+                Gizmos.DrawWireCube(area.bounds.center, area.bounds.size);
+                DrawMarkers(area.groundSpawns, Color.green);
+                DrawMarkers(area.airSpawns, Color.cyan);
+                var path = new NavMeshPath();
+                if (NavMesh.CalculatePath(area.entrance.transform.position, area.exit.transform.position,
+                    NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete)
+                {
+                    var corners = path.corners;
+                    for (int i = 1; i < corners.Length; i++)
+                        Handles.DrawAAPolyLine(3f, corners[i - 1] + Vector3.up * .15f, corners[i] + Vector3.up * .15f);
+                }
+            }
+            Handles.Label(director.StartPosition + Vector3.up, $"布局种子 {director.seed}");
+        }
+
+        static void DrawMarkers(Transform[] markers, Color color)
+        {
+            if (markers == null) return;
+            Gizmos.color = color;
+            foreach (var marker in markers)
+                if (marker) Gizmos.DrawWireSphere(marker.position, .35f);
+        }
+
         public static void BuildSeed(int seed)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("请先停止运行");

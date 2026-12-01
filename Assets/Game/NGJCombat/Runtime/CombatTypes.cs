@@ -30,6 +30,7 @@ namespace NGJ.Combat
     {
         // 同一次普攻的弹丸和爆炸共享回调，由发射方保证只结算一次自身噪值。
         [NonSerialized] public Action hitConfirmed;
+        [NonSerialized] public bool struckExposedWeakPoint;
         [NonSerialized] public Action<CombatTarget,float,bool> resolved;
         [NonSerialized] public CombatTarget directTarget;
         [NonSerialized] public float directMultiplier,stunnedMultiplier;

@@ -17,6 +17,7 @@ from mathutils.bvhtree import BVHTree
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+BLENDER_ARCHIVE = ROOT.parent / 'ArtSourceArchive' / ROOT.name / 'Blender'
 ART = ROOT / 'Assets/ART'
 MODELS = ART / 'Models/Environment'
 REPORT = ROOT / '.utmp/environment-preparation'
@@ -133,7 +134,7 @@ def prepare_piece(profile, mesh, index, material, images, source_stats):
     lod1, distance1 = reduced(lod0, max(400, int(count0 * .5)), name + '_LOD1_Mesh')
     lod2, distance2 = reduced(lod0, max(200, int(count0 * .22)), name + '_LOD2_Mesh')
     output = MODELS / name
-    working = output / 'Source~'
+    working = (BLENDER_ARCHIVE / output.relative_to(ROOT / 'Assets/ART/Models'))
     working.mkdir(parents=True, exist_ok=True)
     root = bpy.data.objects.new(name, None)
     bpy.context.collection.objects.link(root)

@@ -43,8 +43,8 @@ namespace cowsins
 
             if(weaponsImage == null) 
             {
-                weaponsImage = Resources.Load<Texture2D>("CustomEditor/weapon-tutorial");   
-                supportImage = Resources.Load<Texture2D>("CustomEditor/discord-support");
+                weaponsImage = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/weapon-tutorial.png");
+                supportImage = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/discord-support.png");
             }
 
             GUILayout.BeginHorizontal();

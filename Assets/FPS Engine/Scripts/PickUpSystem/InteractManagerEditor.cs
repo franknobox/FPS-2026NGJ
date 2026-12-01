@@ -18,7 +18,7 @@ namespace cowsins
             serializedObject.Update();
             InteractManager myScript = target as InteractManager;
 
-            Texture2D myTexture = Resources.Load<Texture2D>("CustomEditor/interactManager_CustomEditor") as Texture2D;
+            Texture2D myTexture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/FPS Engine/Editor/CustomEditor/interactManager_CustomEditor.png") as Texture2D;
             GUILayout.Label(myTexture);
 
             EditorGUILayout.BeginVertical();

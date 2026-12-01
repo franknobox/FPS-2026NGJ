@@ -143,16 +143,29 @@ namespace NGJ.Combat
                 target.ReceiveHit(new HitInfo{source=owner,noise=noise,penetration=penetration,point=point,direction=(point-center).normalized},weak);
             }
         }
+        RaycastHit[] rayHits = new RaycastHit[32];
+        readonly HashSet<CombatTarget> rayTargets = new HashSet<CombatTarget>();
+        static readonly IComparer<RaycastHit> ByDistance = Comparer<RaycastHit>.Create(
+            (left, right) => left.distance.CompareTo(right.distance));
+
         // 按距离处理射线命中；墙体阻挡，按配置穿透多个目标。
         void FireRay(Vector3 origin, Vector3 direction, HitInfo hit)
         {
-            RaycastHit[] hits = Physics.RaycastAll(origin, direction, equipped.range, hitMask, QueryTriggerInteraction.Collide);
-            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-            var visited = new HashSet<CombatTarget>();
+            int hitCount;
+            while (true)
+            {
+                hitCount = Physics.RaycastNonAlloc(origin, direction, rayHits, equipped.range, hitMask, QueryTriggerInteraction.Collide);
+                if (hitCount < rayHits.Length) break;
+                // 满缓冲区中未必包含最近命中，扩容后重新查询。
+                Array.Resize(ref rayHits, rayHits.Length * 2);
+            }
+            Array.Sort(rayHits, 0, hitCount, ByDistance);
+            rayTargets.Clear();
             int count = 0;
             Vector3 endpoint = origin + direction * equipped.range;
-            foreach (var contact in hits)
+            for (int i = 0; i < hitCount; i++)
             {
+                var contact = rayHits[i];
                 CombatTarget target = CombatUtility.Resolve(contact.collider, out bool weakPoint);
                 // 非受击目标的实体碰撞体视为墙体；普通触发器不挡子弹。
                 if (!target)
@@ -162,7 +175,7 @@ namespace NGJ.Combat
                     CombatFx.Spawn(equipped.impactEffect, contact.point + contact.normal * .01f, Quaternion.LookRotation(contact.normal));
                     break;
                 }
-                if (!CombatUtility.CanHit(owner, target) || !visited.Add(target)) continue;
+                if (!CombatUtility.CanHit(owner, target) || !rayTargets.Add(target)) continue;
                 hit.point = contact.point;
                 hit.direction = direction;
                 if (target.ReceiveHit(hit, weakPoint))

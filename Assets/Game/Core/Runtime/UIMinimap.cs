@@ -69,7 +69,14 @@ namespace SlugWhitebox
             SetVerticesDirty();
         }
 
-        private void LateUpdate() => RefreshNow();
+        private float nextRefresh;
+
+        private void LateUpdate()
+        {
+            if (Application.isPlaying && Time.unscaledTime < nextRefresh) return;
+            nextRefresh = Time.unscaledTime + .05f;
+            RefreshNow();
+        }
 
         public void RefreshNow()
         {

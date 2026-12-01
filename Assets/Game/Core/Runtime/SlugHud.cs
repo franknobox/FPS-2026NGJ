@@ -13,6 +13,14 @@ namespace SlugWhitebox
         Image noiseFill;RectTransform noiseCost,selectionArrow;
         Text evolutionLabel;Image experienceFill;
         SniperScope scope;
+        Text tutorial;
+        bool showedReadyHint;
+        float readyHintUntil;
+        public void ResetTutorial()
+        {
+            showedReadyHint = false;
+            readyHintUntil = 0;
+        }
         readonly HudShape[] weaponShapes=new HudShape[4],skillShapes=new HudShape[3];
         readonly Text[] weaponValues=new Text[4],weaponNames=new Text[4],weaponKeys=new Text[4],skillValues=new Text[3],skillNames=new Text[3];
         readonly Vector2[] skillPositions={new Vector2(-23,40),new Vector2(30,0),new Vector2(-23,-40)};
@@ -27,14 +35,17 @@ namespace SlugWhitebox
             scope=scopeRect.gameObject.AddComponent<SniperScope>();scope.raycastTarget=false;scope.gameObject.SetActive(false);
             var map=Node(canvas.transform,"小地图",new Vector2(0,1),new Vector2(114,-110),new Vector2(180,180));
             map.gameObject.AddComponent<UIMinimap>().Bind(game.player,game.view);
-            counter=Label(canvas.transform,"区域与敌情",new Vector2(0,1),new Vector2(529,-42),new Vector2(610,44),20,Cream,TextAnchor.MiddleLeft);
-            evolutionLabel=Label(canvas.transform,"成长进度",new Vector2(0,1),new Vector2(529,-75),new Vector2(610,26),16,Gold,TextAnchor.MiddleLeft);
-            var experience=Node(canvas.transform,"生物质进度",new Vector2(0,1),new Vector2(434,-97),new Vector2(420,8));
-            Box(experience,"经验底框",Vector2.zero,new Vector2(420,8),Ink);
-            experienceFill=Box(experience,"经验填充",new Vector2(-208,0),new Vector2(416,4),Gold);((RectTransform)experienceFill.transform).pivot=new Vector2(0,.5f);
+            counter=Label(canvas.transform,"区域与敌情",new Vector2(0,1),new Vector2(380,-37),new Vector2(310,32),20,Cream,TextAnchor.MiddleLeft);
+            evolutionLabel=Label(canvas.transform,"成长进度",new Vector2(0,1),new Vector2(380,-63),new Vector2(310,24),16,Gold,TextAnchor.MiddleLeft);
+            var experience=Node(canvas.transform,"生物质进度",new Vector2(0,1),new Vector2(325,-83),new Vector2(200,8));
+            Box(experience,"经验底框",Vector2.zero,new Vector2(200,8),Ink);
+            experienceFill=Box(experience,"经验填充",new Vector2(-98,0),new Vector2(196,4),Gold);((RectTransform)experienceFill.transform).pivot=new Vector2(0,.5f);
             notice=Label(canvas.transform,"关卡提示",new Vector2(1,1),new Vector2(-325,-45),new Vector2(600,58),19,Cream);
             crosshair=Label(canvas.transform,"准星",new Vector2(.5f,.5f),Vector2.zero,new Vector2(650,100),26,Cream);
             var dock=Node(canvas.transform,"底部战斗信息",new Vector2(.5f,0),new Vector2(0,118),new Vector2(690,180));
+            dock.localScale = Vector3.one * .82f;
+            dock.anchoredPosition = new Vector2(0, 100);
+            tutorial = Label(canvas.transform,"首局提示",new Vector2(.5f,0),new Vector2(0,200),new Vector2(390,32),19,Gold);
             var meter=Frame(dock,"噪值槽",new Vector2(-285,0),new Vector2(38,138),new Color(.08f,.07f,.05f,.65f));
             noiseFill=Box(meter,"噪值填充",Vector2.zero,new Vector2(26,126),Gold);
             var fr=(RectTransform)noiseFill.transform;fr.pivot=new Vector2(.5f,0);fr.anchoredPosition=new Vector2(0,-63);
@@ -42,7 +53,6 @@ namespace SlugWhitebox
             noiseCost=(RectTransform)Box(meter,"当前技能消耗线",Vector2.zero,new Vector2(46,3),Cream).transform;
             Label(dock,"噪值标题",new Vector2(.5f,.5f),new Vector2(-285,84),new Vector2(82,26),17,Gold).text="噪值";
             noiseValue=Label(dock,"噪值数值",new Vector2(.5f,.5f),new Vector2(-285,-85),new Vector2(94,26),16,Cream);
-            Label(dock,"武器技能标题",new Vector2(.5f,.5f),new Vector2(-38,84),new Vector2(415,26),16,Muted).text="武器技能 / 右键 · 狙击为 E";
             for(int i=0;i<4;i++)
             {
                 var pos=new Vector2(-188+i*100,19);
@@ -62,7 +72,7 @@ namespace SlugWhitebox
                 skillNames[i]=Label(skillShapes[i].transform,"技能名称",new Vector2(.5f,.5f),new Vector2(0,-12),new Vector2(56,22),14,Cream);
             }
             selectionArrow=(RectTransform)Shape(wheel.transform,"当前技能箭头",new Vector2(-54,0),new Vector2(22,22),3,Gold).transform;
-            Label(dock,"轮盘按键提示",new Vector2(.5f,.5f),new Vector2(238,-91),new Vector2(210,26),14,Muted).text="Z / X / C · Q 释放";
+            Label(dock,"轮盘按键提示",new Vector2(.5f,.5f),new Vector2(238,-91),new Vector2(210,26),14,Muted).text="Z / X / C  ·  Q";
             Refresh();
         }
         static RectTransform Node(Transform parent,string name,Vector2 anchor,Vector2 pos,Vector2 size)
@@ -90,22 +100,32 @@ namespace SlugWhitebox
         {
             if(!counter || !game || !game.stats)return;
             var g=game;var stats=g.stats;
-            counter.text=$"区域 {Mathf.Max(0,g.sector+1):00} / {(g.levelFlow?g.levelFlow.AreaCount:3):00}    剩余 {g.Remaining}";
+            shownWeapon = g.weapon;
+            shownSkill = g.skill;
+            nextStatusRefresh = Time.unscaledTime + .1f;
+            RefreshAim();
+            counter.text=g.sector<0?"荒野前哨":$"区域 {g.sector+1:00} / {(g.levelFlow ? g.levelFlow.AreaCount : 3):00}    敌人 {g.Remaining}";
             var growth=g.progression?g.progression.State:null;
-            evolutionLabel.text=growth!=null?$"Lv.{growth.Level}   生物质 {growth.Experience}/{growth.NextLevelCost}   进化点 {growth.Points}":"";
-            ((RectTransform)experienceFill.transform).sizeDelta=new Vector2(growth!=null?416*Mathf.Clamp01((float)growth.Experience/growth.NextLevelCost):0,4);
+            evolutionLabel.text=growth!=null?$"Lv.{growth.Level}    进化点 {growth.Points}":"";
+            ((RectTransform)experienceFill.transform).sizeDelta=new Vector2(growth!=null?196*Mathf.Clamp01((float)growth.Experience/growth.NextLevelCost):0,4);
             notice.text=stats.IsAbsorbing?$"共鸣吸收中 · {stats.AbsorbedNoise:0}":Time.time<g.noticeUntil?g.notice:g.levelFlow?g.levelFlow.ProgressText:"清场后推进至 EXIT";
-            crosshair.text=g.Running?(Time.time<g.hitUntil?"×":"+"):g.levelFlow?"":g.mode==SlugGame.Mode.Result?g.resultTitle:g.mode==SlugGame.Mode.Paused?"已暂停 / Esc 继续":"";
-            crosshair.color=Time.time<g.damageUntil?Red:Cream;
-            scope.gameObject.SetActive(g.IsSniperAiming);crosshair.gameObject.SetActive(!g.IsSniperAiming);
             float noise=stats.maxNoise>0?Mathf.Clamp01(stats.Noise/stats.maxNoise):0;
             ((RectTransform)noiseFill.transform).sizeDelta=new Vector2(26,126*noise);noiseFill.enabled=noise>0;noiseFill.color=Color.Lerp(new Color(.78f,.65f,.43f),Red,noise);
             noiseValue.text=$"{stats.Noise:0}/{stats.maxNoise:0}";glandValue.text=$"声腺 {stats.Glands:0.0} / {stats.maxGlands:0}";
             var equipped=g.weapons?g.weapons.equipped:null;var weaponSkill=equipped?equipped.skill:null;
             noiseCost.gameObject.SetActive(weaponSkill && weaponSkill.resource==ResourceType.Noise && weaponSkill.cost<=stats.maxNoise);
             if(weaponSkill && stats.maxNoise>0)noiseCost.anchoredPosition=new Vector2(0,-63+126*Mathf.Clamp01(weaponSkill.cost/stats.maxNoise));
-            resourceHint.text=weaponSkill?$"右键消耗 {weaponSkill.cost:0.#} {(weaponSkill.resource==ResourceType.Noise?"噪值":"声腺")}":"当前武器无技能";
-            if(g.IsSniperEquipped)resourceHint.text=weaponSkill?$"右键瞄准 · E 技能 {weaponSkill.cost:0} 噪值":"按住右键瞄准";
+            string skillKey = g.IsSniperEquipped ? "E" : "右键";
+            bool weaponSkillReady = weaponSkill && g.runner && g.runner.CanCast(weaponSkill);
+            resourceHint.text = weaponSkill ? $"{skillKey}  {weaponSkill.cost:0.#} {(weaponSkill.resource==ResourceType.Noise?"噪值":"声腺")}" : "";
+            resourceHint.color = weaponSkillReady ? Gold : Muted;
+            if (g.Running && g.sector == 0 && weaponSkillReady && !g.UsedWeaponSkill && !showedReadyHint)
+            {
+                showedReadyHint = true;
+                readyHintUntil = Time.time + 5;
+            }
+            tutorial.text = g.Running && g.sector == 0 && !g.UsedWeaponSkill && weaponSkillReady && Time.time < readyHintUntil
+                ? $"{skillKey}  释放武器技能" : "";
             for(int i=0;i<4;i++)
             {
                 int index=g.weaponLoadout!=null && i<g.weaponLoadout.Length?g.weaponLoadout[i]:-1;
@@ -121,17 +141,38 @@ namespace SlugWhitebox
                 bool selected=i==g.skill,ready=ability && g.runner && g.runner.CanCast(ability);
                 skillShapes[i].color=selected?Gold:Panel;skillNames[i].color=selected?Ink:Muted;skillValues[i].color=selected?Ink:ready?Cream:Muted;
                 skillNames[i].GetComponent<Outline>().enabled=!selected;skillValues[i].GetComponent<Outline>().enabled=!selected;
-                skillNames[i].text=ability?ability.displayName:"未配置";skillValues[i].text=SkillStatus(ability);
+                skillNames[i].text=ability?ability.displayName:"";skillValues[i].text=SkillStatus(ability);
             }
             var point=skillPositions[Mathf.Clamp(g.skill,0,2)];selectionArrow.anchoredPosition=point-point.normalized*39;selectionArrow.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(point.y,point.x)*Mathf.Rad2Deg);
         }
         string SkillStatus(SkillDefinition ability)
         {
-            if(!ability)return "无技能";if(!game.runner)return "未就绪";
+            if(!ability || !game.runner)return "—";
             float remaining=game.runner.CooldownRemaining(ability);if(remaining>0)return Mathf.CeilToInt(remaining).ToString();
-            if(game.stats.IsAbsorbing)return "共鸣中";return game.runner.CanCast(ability)?"就绪":"不足";
+            if(game.stats.IsAbsorbing)return "共鸣中";return game.runner.CanCast(ability)?"就绪":"—";
         }
-        void LateUpdate(){Refresh();}
+        float nextStatusRefresh;
+        int shownWeapon = -1, shownSkill = -1;
+
+        void LateUpdate()
+        {
+            if (!crosshair || !game) return;
+            RefreshAim();
+            if (Time.unscaledTime < nextStatusRefresh && shownWeapon == game.weapon && shownSkill == game.skill) return;
+            Refresh();
+        }
+
+        void RefreshAim()
+        {
+            var g = game;
+            bool hit = g.Running && Time.time < g.hitUntil;
+            crosshair.text = g.Running ? (hit ? "×" : "+") : "";
+            crosshair.fontSize = hit ? 32 : 24;
+            crosshair.color = hit ? (g.HitMarker == 3 ? new Color(1f,.38f,.23f) : g.HitMarker == 2 ? Gold : Cream) :
+                Time.time < g.damageUntil ? Red : Cream;
+            scope.gameObject.SetActive(g.IsSniperAiming);
+            crosshair.gameObject.SetActive(!g.IsSniperAiming || hit);
+        }
         public void GlandFlash(bool gain){Refresh();}
         void OnDestroy(){if(font)Destroy(font);}
     }

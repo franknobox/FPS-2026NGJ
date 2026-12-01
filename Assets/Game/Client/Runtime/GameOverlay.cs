@@ -18,13 +18,12 @@ namespace ClientFlow
         void Shade(){ui.Clear();ui.Box(ui.root,"遮罩",Vector2.zero,new Vector2(4000,2400),new Color(.025f,.025f,.02f,.80f));}
         void ShowPause()
         {
-            settings=false;Shade();var panel=ui.Frame(ui.root,"暂停",Vector2.zero,new Vector2(700,640));
-            ui.Label(panel,"任务暂停",new Vector2(0,230),new Vector2(560,70),40,ClientUI.Cream,TextAnchor.MiddleCenter,FontStyle.Bold);
+            settings=false;Shade();var panel=ui.Frame(ui.root,"暂停",Vector2.zero,new Vector2(650,510));
+            ui.Label(panel,"暂停",new Vector2(0,194),new Vector2(560,70),40,ClientUI.Cream,TextAnchor.MiddleCenter,FontStyle.Bold);
             ui.Button(panel,"继续任务",new Vector2(0,105),new Vector2(520,72),game.Resume,true);
             ui.Button(panel,"设置",new Vector2(0,10),new Vector2(520,66),ShowSettings);
             ui.Button(panel,"重新开始",new Vector2(0,-80),new Vector2(520,66),()=>Ask("重新开始本局？当前进度将丢失。",game.BeginRun));
             ui.Button(panel,"返回主菜单",new Vector2(0,-170),new Vector2(520,66),()=>Ask("返回主菜单？当前进度将丢失。",()=>ClientUI.Load(ClientUI.MenuScene)));
-            ui.Label(panel,"ESC 继续",new Vector2(0,-282),new Vector2(450,40),18,ClientUI.Muted,TextAnchor.MiddleCenter);
         }
         void ShowResult()
         {

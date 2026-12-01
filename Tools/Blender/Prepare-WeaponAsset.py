@@ -5,6 +5,7 @@ from mathutils import Vector,Matrix
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[2]
+BLENDER_ARCHIVE = ROOT.parent / 'ArtSourceArchive' / ROOT.name / 'Blender'
 ART=ROOT/'Assets/ART'
 NAME='SonicWeapon'
 
@@ -14,7 +15,7 @@ def main():
     helpers=importlib.util.module_from_spec(spec);spec.loader.exec_module(helpers)
     source=ROOT.parent/'ArtSourceArchive'/ROOT.name/'GLB/Weapons/武器_原始.glb'
     original_hash=hashlib.sha256(source.read_bytes()).hexdigest()
-    output=ART/'Models/Weapons'/NAME;working=output/'Source~';textures=ART/'Textures/Weapons'/NAME
+    output=ART/'Models/Weapons'/NAME;working=(BLENDER_ARCHIVE / output.relative_to(ROOT / 'Assets/ART/Models'));textures=ART/'Textures/Weapons'/NAME
     report_dir=ROOT/'.utmp/weapon-preparation'
     for directory in [working,textures,report_dir]:directory.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
