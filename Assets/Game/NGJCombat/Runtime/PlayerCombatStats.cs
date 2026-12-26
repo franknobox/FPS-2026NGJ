@@ -7,7 +7,7 @@ namespace NGJ.Combat
 {
     public sealed class PlayerCombatStats : CombatTarget
     {
-        [Header("以下为测试默认值，非策划定稿")]
+        [Header("声腺")]
         // 声腺上限：玩家可持有的声腺数量上限。
         [Tooltip("玩家可持有的声腺数量上限。")]
         [Min(0)] public float maxGlands = 2;
@@ -17,12 +17,21 @@ namespace NGJ.Combat
         // 每秒声腺回复：设为 0 关闭自然回复。
         [Tooltip("设为 0 关闭自然回复。")]
         [Min(0)] public float glandRegenPerSecond = .1f;
-        // 每秒自然降噪：设为 0 关闭自然降噪。
-        [Tooltip("设为 0 关闭自然降噪。")]
-        [Min(0)] public float noiseDecayPerSecond;
-        // 降噪等待时间（秒）：最后一次开火或受击后，等待此时间开始降噪。
-        [Tooltip("最后一次开火或受击后，等待此时间开始降噪。")]
-        [Min(0)] public float noiseDecayDelay = 1;
+        [Header("生命")]
+        [Min(1)] public float maxHealth = 100;
+        [Min(0)] public float healthRegenPerSecond = 2;
+        [Min(0)] public float healthRegenDelay = 3;
+        public float Health { get; private set; }
+        float lastDamage;
+        protected override bool DiesAtNoiseLimit => false;
+
+        protected override void ApplyDamage(float amount)
+        {
+            if (amount <= 0 || !IsAlive) return;
+            lastDamage = Time.time;
+            Health = Mathf.Max(0, Health - amount);
+            if (Health <= 0) Die();
+        }
         public float Glands => glands;
         public bool CanAct => isActiveAndEnabled && IsAlive && !IsStunned;
         public bool IsAbsorbing => absorbing;
@@ -34,25 +43,26 @@ namespace NGJ.Combat
         bool absorbing;
         WeaponDefinition buffWeapon;
         bool sharedBuff=true;
-        [Min(0)] public float baseNoise,incomingNoiseReduction;
+        [Min(0)] public float baseNoise,damageReduction;
         public float DamageMultiplierFor(WeaponDefinition weapon)=>Time.time<buffUntil && (sharedBuff||!buffWeapon||buffWeapon==weapon)?damageMultiplier:1;
 
         // 在编辑器首次添加组件时设置默认引用或阵营。
-        void Reset() { team = 0; }
+        void Reset() { team = 0; deathAtNoiseLimit = false; }
         // 初始化组件引用和资源范围。
         protected override void Awake()
         {
             base.Awake();
+            Health = maxHealth;
             glands = Mathf.Clamp(glands, 0, maxGlands);
         }
         // 逐帧更新计时和状态。
         void Update()
         {
             if (!IsAlive) return;
-            float floor=Mathf.Min(baseNoise,Mathf.Max(0,maxNoise-1));
+            float floor=Mathf.Min(baseNoise,maxNoise);
             if(Noise<floor){if(Time.time>=lastActivity+1)SetNoise(Mathf.Min(floor,Noise+5*Time.deltaTime));}
-            else if (noiseDecayPerSecond > 0 && Time.time >= lastActivity + noiseDecayDelay)
-                SetNoise(Mathf.Max(floor,Noise - noiseDecayPerSecond * Time.deltaTime));
+            if (Health < maxHealth && Time.time >= lastDamage + healthRegenDelay)
+                Health = Mathf.Min(maxHealth, Health + healthRegenPerSecond * Time.deltaTime);
             if (glandRegenPerSecond > 0) AddGland(glandRegenPerSecond * Time.deltaTime);
         }
 
@@ -122,7 +132,7 @@ namespace NGJ.Combat
                 AttackAbsorbed?.Invoke(hit.noise);
                 return true;
             }
-            hit.noise=Mathf.Max(0,hit.noise-incomingNoiseReduction);
+            hit.noise=Mathf.Max(0,hit.noise-damageReduction);
             return base.ReceiveHit(hit, weakPoint);
         }
         // 重置战斗状态，供重生或测试调用。
@@ -131,6 +141,7 @@ namespace NGJ.Combat
             EndAbsorption();
             buffUntil = 0;
             lastActivity = Time.time;
+            Health = maxHealth;
             base.ResetCombat();
             glands = maxGlands;
             GlandsChanged?.Invoke(glands, maxGlands);

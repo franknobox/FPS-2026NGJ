@@ -51,6 +51,14 @@ namespace NGJ.Combat
         public event Action<float> Stunned;
         public event Action Died;
         protected bool dead;
+        protected virtual bool DiesAtNoiseLimit => deathAtNoiseLimit;
+        protected virtual void ApplyDamage(float amount) => AddNoise(amount);
+        protected void Die()
+        {
+            if (dead) return;
+            dead = true;
+            Died?.Invoke();
+        }
         float stunnedUntil, vulnerableUntil, vulnerability = 1;
 
         // 初始化组件引用和资源范围。
@@ -58,7 +66,7 @@ namespace NGJ.Combat
         {
             maxNoise = Mathf.Max(1, maxNoise);
             currentNoise = Mathf.Clamp(currentNoise, 0, maxNoise);
-            if (deathAtNoiseLimit && currentNoise >= maxNoise) dead = true;
+            if (DiesAtNoiseLimit && currentNoise >= maxNoise) dead = true;
         }
 
         // 接收一次攻击；返回是否接受本次命中。
@@ -72,7 +80,7 @@ namespace NGJ.Combat
             if (IsVulnerable) amount *= vulnerability;
             if(IsStunned && hit.stunnedMultiplier>1)amount*=hit.stunnedMultiplier;
             if(hit.directTarget==this && hit.directMultiplier>1)amount*=hit.directMultiplier;
-            AddNoise(amount);
+            ApplyDamage(amount);
             if (IsAlive && (penetrated || !armorBlocksEffects))
             {
                 if (hit.stunDuration > 0)
@@ -103,7 +111,7 @@ namespace NGJ.Combat
         protected void SetNoise(float value)
         {
             currentNoise = Mathf.Clamp(value, 0, maxNoise);
-            if (deathAtNoiseLimit && currentNoise >= maxNoise && !dead)
+            if (DiesAtNoiseLimit && currentNoise >= maxNoise && !dead)
             {
                 dead = true;
                 NoiseChanged?.Invoke(currentNoise, maxNoise);

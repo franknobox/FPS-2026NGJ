@@ -29,7 +29,7 @@ namespace NGJ.Progression
         [Min(.1f)] public float wailRadius=4;
         public EvolutionOption[] options=Defaults();
         public static EvolutionOption[] Defaults()=>new[]{
-            new EvolutionOption{id="noise_down",title="降噪",description="射击命中后积累的自身噪值降低 10%。",selfNoise=.9f},
+            new EvolutionOption{id="noise_down",title="蓄能",description="射击命中获得的噪值增加 25%。",selfNoise=1.25f},
             new EvolutionOption{id="excite",title="激发",description="射击伤害与积累的自身噪值均增加 10%。",damage=1.1f,selfNoise=1.1f},
             new EvolutionOption{id="cadence",title="增频",description="射速增加 15%。",fireRate=1.15f},
             new EvolutionOption{id="evolve",title="进化",description="本次计为两次普通强化，更快解锁特殊强化。",normalCredits=2},
@@ -48,8 +48,8 @@ namespace NGJ.Progression
             new EvolutionOption{id="heavy_warhead",title="重型弹头",special=true,families=8,description="爆炸弹体变为受重力影响的抛物线，伤害增加 30%。",damage=1.3f,effect=EvolutionEffect.HeavyWarhead},
             new EvolutionOption{id="inner_ear",title="扩展内耳",families=16,description="玩家噪值上限增加 10%。",noiseCapacity=1.1f},
             new EvolutionOption{id="base_noise",title="底噪",families=16,description="基础噪值 +10；低于基础噪值时，停止活动 1 秒后每秒回复 5 噪值。",baseNoise=10},
-            new EvolutionOption{id="incoming_down",title="降噪",families=16,description="每次受到的攻击噪值减少 1，最低为 0。",incomingReduction=1},
-            new EvolutionOption{id="decay_up",title="缓冲",families=16,description="每秒自然衰减的噪值增加 1。",decayBonus=1},
+            new EvolutionOption{id="incoming_down",title="硬甲",families=16,description="每次受击伤害减少 1，最低为 0。",incomingReduction=1},
+            new EvolutionOption{id="decay_up",title="自愈",families=16,description="未受伤时每秒生命回复量增加 1。",decayBonus=1},
             new EvolutionOption{id="speed_up",title="迅捷",families=16,description="移动速度增加 15%。",moveSpeed=1.15f},
             new EvolutionOption{id="regen_up",title="再生",families=16,description="声腺自然回复所需时间缩短 20%。",glandInterval=.8f},
             new EvolutionOption{id="extra_gland",title="额外声腺",special=true,families=16,description="声腺上限 +1，并补充这枚额外声腺。",extraGland=1}

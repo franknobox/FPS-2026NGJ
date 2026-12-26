@@ -34,7 +34,7 @@ namespace NGJ.Progression.Editor
             foreach(var path in new[]{Wasteland.Editor.WastelandLevelBuilder.ScenePath})
             {
                 var scene=EditorSceneManager.OpenScene(path);var game=UnityEngine.Object.FindFirstObjectByType<SlugWhitebox.SlugGame>();
-                game.progressionSettings=config;game.stats.noiseDecayPerSecond=2;game.stats.noiseDecayDelay=2;
+                game.progressionSettings=config;game.stats.healthRegenPerSecond=2;game.stats.healthRegenDelay=3;
                 EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
             }
             AssetDatabase.SaveAssets();if(!string.IsNullOrEmpty(original))EditorSceneManager.OpenScene(original);

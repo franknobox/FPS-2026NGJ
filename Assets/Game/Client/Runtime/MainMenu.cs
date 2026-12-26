@@ -67,7 +67,7 @@ namespace ClientFlow
                 ui.Label(frame,keys[i],new Vector2(-265,y),new Vector2(260,38),23,ClientUI.Gold);
                 ui.Label(frame,actions[i],new Vector2(140,y),new Vector2(480,38),23,ClientUI.Cream);
             }
-            ui.Label(frame,"命中敌人才积累开火噪值，满值会过载。\n接近声腺掉落物可自动吸附拾取。",new Vector2(0,-225),new Vector2(800,72),20,ClientUI.Gold,TextAnchor.MiddleCenter);
+            ui.Label(frame,"命中积攒噪值，释放武器技能。受击扣血，3 秒未受伤后自动回血。\n接近声腺掉落物可自动吸附拾取。",new Vector2(0,-225),new Vector2(800,72),20,ClientUI.Gold,TextAnchor.MiddleCenter);
             ui.Button(frame,"返回",new Vector2(0,-335),new Vector2(330,68),ShowMain,true);
         }
         void ShowSettings(){Background("系统设置");ui.Settings(ui.root,ShowMain);}

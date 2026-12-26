@@ -27,7 +27,7 @@ namespace SlugWhitebox
             while (!game || !game.HasStarted);
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
             Screen.SetResolution(1280, 720, false);
-            game.stats.deathAtNoiseLimit = false;
+            game.stats.damageReduction = float.MaxValue;
             yield return new WaitForSecondsRealtime(5);
             var times = new List<double>(4096);
             double start = Time.realtimeSinceStartupAsDouble, previous = start;

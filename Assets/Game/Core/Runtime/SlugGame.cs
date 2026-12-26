@@ -13,6 +13,8 @@ namespace SlugWhitebox
         public Material surfaceMaterial, cyanMaterial, orangeMaterial, lineMaterial;
         public Transform player, weaponPivot, exit;
         public Camera view;
+        [Tooltip("与武器定义索引一致，使用透明背景的模型缩略图。")]
+        public Texture2D[] weaponIcons;
         public GameObject[] weaponModels;
         public AudioClip[] fireSounds;
         public AudioClip pickupSound, killSound, hitSound;
@@ -166,7 +168,7 @@ namespace SlugWhitebox
         {
             if(!Running) return false;
             bool ok=runner.TryCast(glandSkills[skill]);
-            if(!ok) Message("声腺技能未就绪",2);
+            if(!ok) ExplainSkill(glandSkills[skill]);
             return ok;
         }
 
@@ -267,7 +269,7 @@ namespace SlugWhitebox
 
         public void Hurt(float amount)
         {
-            if(Running) stats.AddNoise(amount);
+            if(Running) stats.ReceiveHit(new HitInfo { noise = amount });
         }
 
         public void Pause() { if(!Running)return;sniperAiming=false;view.fieldOfView=80;mode=Mode.Paused;Time.timeScale=0;SetCursor(false); }

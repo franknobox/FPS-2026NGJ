@@ -10683,6 +10683,12 @@ MonoBehaviour:
   weaponPivot: {fileID: 1513225203}
   exit: {fileID: 2046490964}
   view: {fileID: 281394583}
+  weaponIcons:
+  - {fileID: 2800000, guid: be024a35b94548b28864911125990a61, type: 3}
+  - {fileID: 2800000, guid: 35d02d8c74984824afbfec899fba401b, type: 3}
+  - {fileID: 2800000, guid: 760d3396db1a43b2ab52a0b94511390d, type: 3}
+  - {fileID: 0}
+  - {fileID: 2800000, guid: 2c2bc41bf02546ce8dceba7f76951542, type: 3}
   weaponModels:
   - {fileID: 1666319415}
   - {fileID: 629253190}
@@ -19824,16 +19830,17 @@ MonoBehaviour:
   airborne: 0
   underPenetrationMultiplier: 0.25
   armorBlocksEffects: 1
-  deathAtNoiseLimit: 1
+  deathAtNoiseLimit: 0
   exposeWeakPointWhenStunned: 1
   weakPointOpen: 0
   maxGlands: 2
   glands: 2
   glandRegenPerSecond: 0.1
-  noiseDecayPerSecond: 2
-  noiseDecayDelay: 2
+  maxHealth: 100
+  healthRegenPerSecond: 2
+  healthRegenDelay: 3
   baseNoise: 0
-  incomingNoiseReduction: 0
+  damageReduction: 0
 --- !u!114 &1114821221
 MonoBehaviour:
   m_ObjectHideFlags: 0

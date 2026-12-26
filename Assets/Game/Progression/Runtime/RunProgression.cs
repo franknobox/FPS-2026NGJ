@@ -38,7 +38,7 @@ namespace NGJ.Progression
                 runtime[i]=w;baselines[i]=new WeaponBaseline(w);
             }
             game.weaponDefinitions=runtime;
-            maxNoise=game.stats.maxNoise;maxGlands=game.stats.maxGlands;regen=game.stats.glandRegenPerSecond;decay=game.stats.noiseDecayPerSecond;
+            maxNoise=game.stats.maxNoise;maxGlands=game.stats.maxGlands;regen=game.stats.glandRegenPerSecond;decay=game.stats.healthRegenPerSecond;
         }
         public void BeginRun()
         {
@@ -79,8 +79,8 @@ namespace NGJ.Progression
                 baseNoise+=option.baseNoise*n;reduction+=option.incomingReduction*n;decayRate+=option.decayBonus*n;
             }
             float previousGlands=game.stats.maxGlands;
-            game.stats.maxNoise=capacity;game.stats.maxGlands=glands;game.stats.glandRegenPerSecond=rate;game.stats.noiseDecayPerSecond=decayRate;
-            game.stats.baseNoise=baseNoise;game.stats.incomingNoiseReduction=reduction;game.moveSpeedMultiplier=speed;
+            game.stats.maxNoise=capacity;game.stats.maxGlands=glands;game.stats.glandRegenPerSecond=rate;game.stats.healthRegenPerSecond=decayRate;
+            game.stats.baseNoise=baseNoise;game.stats.damageReduction=reduction;game.moveSpeedMultiplier=speed;
             if(glands>previousGlands)game.stats.AddGland(glands-previousGlands);
             Changed?.Invoke();
         }
@@ -100,7 +100,7 @@ namespace NGJ.Progression
         public string Summary()=>State==null?"":$"Lv.{State.Level}  ·  生物质 {State.TotalBiomass}  ·  普通强化 {State.weapons.Sum(w=>w.normalPurchases)}  ·  特殊强化 {State.weapons.Sum(w=>w.specialPurchases)}";
         public string Attributes(WeaponFamily family)
         {
-            if(family==WeaponFamily.Player)return $"噪值上限 {game.stats.maxNoise:0.#}     移速 {game.tuning.moveSpeed*game.moveSpeedMultiplier:0.##} 米/秒\n自然降噪 {game.stats.noiseDecayPerSecond:0.#}/秒     声腺 {game.stats.maxGlands:0} 枚 · {1/Mathf.Max(.001f,game.stats.glandRegenPerSecond):0.#}秒/枚\n底噪 {game.stats.baseNoise:0}     受击减噪 {game.stats.incomingNoiseReduction:0}";
+            if(family==WeaponFamily.Player)return $"噪值上限 {game.stats.maxNoise:0.#}     移速 {game.tuning.moveSpeed*game.moveSpeedMultiplier:0.##} 米/秒\n生命回复 {game.stats.healthRegenPerSecond:0.#}/秒     声腺 {game.stats.maxGlands:0} 枚 · {1/Mathf.Max(.001f,game.stats.glandRegenPerSecond):0.#}秒/枚\n底噪 {game.stats.baseNoise:0}     受击减伤 {game.stats.damageReduction:0}";
             var w=Weapon(family);if(!w)return "未配置";
             string damage=w.pelletCount>1?$"{w.targetNoise:0.#} × {w.pelletCount}":w.targetNoise.ToString("0.#");
             return $"伤害 {damage}     命中自身噪值 +{w.selfNoise:0.#}\n射击间隔 {w.fireInterval:0.###}秒"+(w.skill?$"     技能消耗 {w.skill.cost:0.#} · 冷却 {w.skill.cooldown:0.#}秒":"");
@@ -121,9 +121,9 @@ namespace NGJ.Progression
                 float recovery = 1f / Mathf.Max(.001f, stats.glandRegenPerSecond);
                 Show("噪值上限", stats.maxNoise, stats.maxNoise * option.noiseCapacity);
                 Show("移速（米/秒）", speed, speed * option.moveSpeed);
-                Show("降噪/秒", stats.noiseDecayPerSecond, stats.noiseDecayPerSecond + option.decayBonus);
+                Show("回血/秒", stats.healthRegenPerSecond, stats.healthRegenPerSecond + option.decayBonus);
                 Show("基础噪值", stats.baseNoise, stats.baseNoise + option.baseNoise);
-                Show("受击减噪", stats.incomingNoiseReduction, stats.incomingNoiseReduction + option.incomingReduction);
+                Show("受击减伤", stats.damageReduction, stats.damageReduction + option.incomingReduction);
                 Show("声腺上限", stats.maxGlands, stats.maxGlands + option.extraGland);
                 Show("声腺恢复（秒）", recovery, recovery * option.glandInterval);
             }

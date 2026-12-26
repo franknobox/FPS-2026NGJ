@@ -41,7 +41,7 @@ namespace SlugWhitebox
             weapons.hitMask=CombatLayers.PlayerAttackMask;
             weapons.Fired+=PresentWeaponShot;
             stats.HitReceived += hit => {damageUntil=Time.time+.3f;};
-            stats.Died += () => {EndRun("噪值过载 / 按 R 重新开始");view.transform.localPosition=Vector3.up*.5f;};
+            stats.Died += () => {EndRun("生命耗尽");view.transform.localPosition=Vector3.up*.5f;};
             runner.CastStarted += definition => {Pulse(player.position+Vector3.up*.2f,8,Color.cyan,.5f);Play(skillSounds[Mathf.Clamp(skill,0,2)],.5f);};
         }
         void ClearEffects()
@@ -50,13 +50,23 @@ namespace SlugWhitebox
             foreach(var effect in FindObjectsByType<CombatHitbox>(FindObjectsSortMode.None))Destroy(effect.gameObject);
         }
         void ResetNewCombat(){ClearEffects();stats.enabled=true;stats.ResetCombat();runner.ResetSkills();weapons.ResetWeapons();}
+        void ExplainSkill(SkillDefinition ability)
+        {
+            if (!ability) return;
+            float wait = runner.CooldownRemaining(ability);
+            bool noise = ability.resource == ResourceType.Noise;
+            float missing = ability.cost - (noise ? stats.Noise : stats.Glands);
+            Message(stats.IsAbsorbing ? "共鸣吸收中" : stats.IsStunned ? "眩晕中" :
+                wait > 0 ? $"冷却剩余 {Mathf.CeilToInt(wait)} 秒" :
+                missing <= 0 ? "暂时无法释放" : noise ? $"再命中积攒 {Mathf.CeilToInt(missing)} 噪值" : "声腺不足，等待回复或拾取", 1.3f);
+        }
         public bool CastWeaponSkill()
         {
             if(!Running)return false;
             if(weapons.equipped && !weapons.equipped.skill){Message("这把武器没有武器技能",1.5f);return false;}
             bool cast = weapons.TryWeaponSkill();
             if (cast) UsedWeaponSkill = true;
-            else Message("武器技能未就绪", 1.2f);
+            else if (weapons.equipped) ExplainSkill(weapons.equipped.skill);
             return cast;
         }
     }

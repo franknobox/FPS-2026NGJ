@@ -21,14 +21,13 @@ MonoBehaviour:
   wailRadius: 4
   options:
   - id: noise_down
-    title: "\u964D\u566A"
-    description: "\u5C04\u51FB\u547D\u4E2D\u540E\u79EF\u7D2F\u7684\u81EA\u8EAB\u566A\u503C\u964D\u4F4E
-      10%\u3002"
+    title: "蓄能"
+    description: "射击命中获得的噪值增加 25%。"
     special: 0
     families: 15
     normalCredits: 1
     damage: 1
-    selfNoise: 0.9
+    selfNoise: 1.25
     fireRate: 1
     skillCost: 1
     cooldown: 1
@@ -416,9 +415,8 @@ MonoBehaviour:
     decayBonus: 0
     extraGland: 0
   - id: incoming_down
-    title: "\u964D\u566A"
-    description: "\u6BCF\u6B21\u53D7\u5230\u7684\u653B\u51FB\u566A\u503C\u51CF\u5C11
-      1\uFF0C\u6700\u4F4E\u4E3A 0\u3002"
+    title: "硬甲"
+    description: "每次受击伤害减少 1，最低为 0。"
     special: 0
     families: 16
     normalCredits: 1
@@ -437,9 +435,8 @@ MonoBehaviour:
     decayBonus: 0
     extraGland: 0
   - id: decay_up
-    title: "\u7F13\u51B2"
-    description: "\u6BCF\u79D2\u81EA\u7136\u8870\u51CF\u7684\u566A\u503C\u589E\u52A0
-      1\u3002"
+    title: "自愈"
+    description: "未受伤时每秒生命回复量增加 1。"
     special: 0
     families: 16
     normalCredits: 1
